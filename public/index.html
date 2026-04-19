@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mind Matter Performance</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dk:#000;--dk2:#0a0a0a;--dk3:#141414;--dk4:#1e1e1e;--ac:#CE1B32;--tx:#fff;--tx2:#C7C3BB;--tx3:#6b6b6b;--br:rgba(255,255,255,0.08);--br2:rgba(255,255,255,0.18)}
+html,body{min-height:100vh;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#fff}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.auth-box{background:#0a0a0a;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:2.5rem;width:100%;max-width:420px}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo img{height:100px;width:auto}
+.auth-title{font-size:20px;font-weight:600;margin-bottom:.5rem;text-align:center}
+.auth-sub{font-size:13px;color:var(--tx3);text-align:center;margin-bottom:1.75rem}
+.auth-err{background:rgba(206,27,50,.1);border:1px solid rgba(206,27,50,.3);color:#ff6b7a;font-size:13px;padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;display:none}
+.auth-err.show{display:block}
+.fgrp{margin-bottom:14px}
+.flbl{font-size:12px;color:var(--tx2);margin-bottom:5px;display:block}
+input,select,textarea{background:#141414;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px;color:#fff;font-size:13px;width:100%;font-family:inherit;line-height:1.5;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#CE1B32}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:#6b6b6b}
+select option{background:#0a0a0a}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--tx2);transition:all .15s;font-family:inherit;font-weight:500}
+.btn:hover{background:#1e1e1e;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.bac{background:#CE1B32;color:#fff;border-color:#CE1B32}
+.bac:hover{background:#b01729;color:#fff}
+.bou{border-color:#CE1B32;color:#CE1B32}
+.bou:hover{background:rgba(206,27,50,.12)}
+.bwh{border-color:rgba(255,255,255,.25);color:var(--tx2)}
+.bwh:hover{background:rgba(255,255,255,.06);color:#fff}
+.auth-switch{text-align:center;margin-top:1.25rem;font-size:13px;color:var(--tx3)}
+.auth-switch span{color:#CE1B32;cursor:pointer}
+.app{display:none;max-width:780px;margin:0 auto}
+.app.show{display:block}
+.hdr{background:#0a0a0a;border-bottom:1px solid var(--br);padding:2rem 1.5rem 1.5rem}
+.hdr-logo{text-align:center;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--br)}
+.hdr-logo img{height:180px;width:auto;display:inline-block}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.hdr-name{font-size:18px;font-weight:400;color:var(--tx2)}
+.hdr-sub{font-size:12px;color:var(--tx3);margin-top:3px}
+.streak-badge{background:rgba(206,27,50,.2);border:1px solid rgba(206,27,50,.4);color:#CE1B32;font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.logout-btn{font-size:11px;color:var(--tx3);cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid var(--br)}
+.logout-btn:hover{color:#fff;border-color:var(--br2)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbox{background:#141414;border:1px solid var(--br);border-radius:10px;padding:.9rem;text-align:center}
+.sval{font-size:26px;font-weight:600}
+.slbl{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.nav{background:#0a0a0a;border-bottom:1px solid var(--br);display:flex;overflow-x:auto;padding:0 1rem;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:.85rem 1rem;font-size:11px;font-weight:500;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;letter-spacing:.06em;text-transform:uppercase}
+.nb.active{color:#fff;border-color:#CE1B32}
+.pg{display:none;padding:1.25rem}
+.pg.active{display:block}
+.sec{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin:1.5rem 0 .75rem}
+.sec:first-child{margin-top:0}
+.card{background:#0a0a0a;border:1px solid var(--br);border-radius:12px;padding:1rem 1.25rem;margin-bottom:10px}
+.csm{background:#141414;border:1px solid var(--br);border-radius:8px;padding:.75rem 1rem;margin-bottom:8px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.pred{background:rgba(206,27,50,.15);color:#ff6b7a}
+.pwh{background:rgba(255,255,255,.1);color:var(--tx2)}
+.pbg{background:rgba(255,255,255,.06);border-radius:4px;height:5px;overflow:hidden;margin:7px 0 4px}
+.pf{height:100%;border-radius:4px;transition:width .4s}
+.pred-f{background:#CE1B32}.pwh-f{background:#fff}.pgr-f{background:#6b6b6b}
+.dot{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;cursor:pointer}
+.d-done{background:#CE1B32;color:#fff}
+.d-today{background:#fff;color:#000}
+.d-miss{background:#141414;color:var(--tx3);border:1px solid var(--br)}
+.d-future{background:transparent;color:var(--tx3);border:1px dashed var(--br)}
+.sc-row{display:flex;gap:5px}
+.scb{flex:1;padding:9px 0;text-align:center;font-size:14px;border-radius:6px;border:1px solid var(--br);background:transparent;cursor:pointer;color:var(--tx2);transition:all .15s;font-family:inherit}
+.scb:hover{background:#1e1e1e}
+.scb.sel{background:#CE1B32;border-color:#CE1B32;color:#fff}
+.ai-box{background:rgba(206,27,50,.06);border:1px solid rgba(206,27,50,.2);border-radius:10px;padding:1rem 1.25rem;margin-top:.75rem}
+.ai-lbl{font-size:11px;color:#CE1B32;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:#CE1B32;flex-shrink:0}
+.ai-dot.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-txt{font-size:13px;color:var(--tx2);line-height:1.75;white-space:pre-wrap}
+.chat-msg{margin-bottom:12px}
+.chat-user{background:rgba(206,27,50,.08);border:1px solid rgba(206,27,50,.2);border-radius:10px;padding:.75rem 1rem;font-size:13px;color:var(--tx2);line-height:1.6}
+.chat-ai{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:.75rem 1rem;font-size:13px;color:var(--tx2);line-height:1.75;white-space:pre-wrap}
+.chat-meta{font-size:11px;color:var(--tx3);margin-bottom:4px}
+.skill-c{background:#141414;border:1px solid var(--br);border-radius:10px;padding:1rem;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.skill-c:hover{border-color:rgba(206,27,50,.4)}
+.rtep{display:flex;align-items:center;gap:12px;padding:.75rem 0;border-bottom:1px solid var(--br);cursor:pointer}
+.stepn{width:26px;height:26px;border-radius:50%;background:#1e1e1e;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:var(--tx2)}
+.stepd .stepn{background:#CE1B32;border-color:#CE1B32;color:#fff}
+.steptx{flex:1;font-size:13px;color:var(--tx2)}
+.stepd .steptx{color:var(--tx3);text-decoration:line-through}
+.steptm{font-size:11px;color:var(--tx3)}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;padding-top:10px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;min-height:4px}
+.blbl{font-size:10px;color:var(--tx3)}
+.bval{font-size:10px;color:var(--tx2)}
+.quote-b{border-left:3px solid #CE1B32;padding:.75rem 1rem;background:rgba(206,27,50,.06);margin-bottom:1rem}
+.q-tx{font-size:14px;color:var(--tx2);line-height:1.7;font-style:italic}
+.q-src{font-size:11px;color:var(--tx3);margin-top:4px}
+.notif{background:rgba(206,27,50,.08);border:1px solid rgba(206,27,50,.2);border-radius:8px;padding:.6rem 1rem;font-size:12px;color:#ff6b7a;margin-bottom:.75rem}
+.loading{display:inline-block;width:14px;height:14px;border:2px solid rgba(206,27,50,.3);border-top-color:#CE1B32;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.saved-ok{font-size:11px;color:#CE1B32;margin-left:8px;opacity:0;transition:opacity .3s}
+.saved-ok.show{opacity:1}
+@media(max-width:600px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-wrap" class="auth-wrap">
+  <div id="login-box" class="auth-box">
+    <div class="auth-logo"><img id="logo-login" alt="Mind Matter Performance"></div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your performance account</div>
+    <div class="auth-err" id="login-err"></div>
+    <div class="fgrp"><label class="flbl">Email</label><input type="email" id="login-email" placeholder="you@example.com"></div>
+    <div class="fgrp"><label class="flbl">Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+    <button class="btn bac" style="width:100%;margin-top:4px" onclick="doLogin()" id="login-btn">Sign in</button>
+    <div class="auth-switch">No account? <span onclick="showSignup()">Create one free</span></div>
+  </div>
+  <div id="signup-box" class="auth-box" style="display:none">
+    <div class="auth-logo"><img id="logo-signup" alt="Mind Matter Performance"></div>
+    <div class="auth-title">Create your account</div>
+    <div class="auth-sub">Start your mental performance journey</div>
+    <div class="auth-err" id="signup-err"></div>
+    <div class="g2">
+      <div class="fgrp"><label class="flbl">Your name</label><input id="su-name" placeholder="e.g. Jamie"></div>
+      <div class="fgrp"><label class="flbl">Sport</label><input id="su-sport" placeholder="e.g. Football"></div>
+    </div>
+    <div class="fgrp"><label class="flbl">Email</label><input type="email" id="su-email" placeholder="you@example.com"></div>
+    <div class="fgrp"><label class="flbl">Password</label><input type="password" id="su-pass" placeholder="At least 6 characters"></div>
+    <div class="fgrp"><label class="flbl">Level</label>
+      <select id="su-level"><option>Amateur</option><option>Semi-professional</option><option>Professional</option><option>Elite / international</option></select>
+    </div>
+    <button class="btn bac" style="width:100%;margin-top:4px" onclick="doSignup()" id="signup-btn">Create account</button>
+    <div class="auth-switch">Already have an account? <span onclick="showLogin()">Sign in</span></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app">
+  <div class="hdr">
+    <div class="hdr-logo"><img id="logo-app" alt="Mind Matter Performance"></div>
+    <div class="hdr-row">
+      <div>
+        <div class="hdr-name" id="hdr-name">Welcome back</div>
+        <div class="hdr-sub" id="hdr-date"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="streak-badge" id="hdr-streak" onclick="nav('streaks')">🔥 0-day streak</div>
+        <div class="logout-btn" onclick="doLogout()">Sign out</div>
+      </div>
+    </div>
+    <div class="g4">
+      <div class="sbox"><div class="sval" id="stat-score">—</div><div class="slbl">Mental score</div></div>
+      <div class="sbox"><div class="sval" id="stat-goals">—</div><div class="slbl">Active goals</div></div>
+      <div class="sbox"><div class="sval" id="stat-streak">—</div><div class="slbl">Day streak</div></div>
+      <div class="sbox"><div class="sval" id="stat-journal">—</div><div class="slbl">Journal entries</div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nb active" onclick="nav('dash')">Dashboard</div>
+    <div class="nb" onclick="nav('goals')">Goals</div>
+    <div class="nb" onclick="nav('streaks')">Streaks</div>
+    <div class="nb" onclick="nav('checkin')">Check-in</div>
+    <div class="nb" onclick="nav('journal')">Journal</div>
+    <div class="nb" onclick="nav('skills')">Skills</div>
+    <div class="nb" onclick="nav('routine')">Routine</div>
+    <div class="nb" onclick="nav('analytics')">Analytics</div>
+    <div class="nb" onclick="nav('coach')">AI Coach</div>
+    <div class="nb" onclick="nav('settings')">Settings</div>
+  </div>
+
+  <div id="pg-dash" class="pg active">
+    <div class="quote-b"><div class="q-tx" id="dash-quote">Loading your daily insight...</div><div class="q-src">— AI Coach powered by Claude</div></div>
+    <div class="sec">Your goals</div><div id="dash-goals"></div>
+    <div class="sec">Quick actions</div>
+    <div class="g3">
+      <button class="btn bou" onclick="nav('checkin')">Daily check-in</button>
+      <button class="btn bou" onclick="nav('journal')">Add journal entry</button>
+      <button class="btn bou" onclick="nav('routine')">Start routine</button>
+    </div>
+    <div class="sec">This week's scores</div>
+    <div class="bar-chart" id="dash-chart" style="height:130px"></div>
+  </div>
+
+  <div id="pg-goals" class="pg">
+    <div class="g3" style="margin-bottom:1rem">
+      <div class="sbox"><div class="sval" id="g-active">—</div><div class="slbl">Active</div></div>
+      <div class="sbox"><div class="sval" id="g-done">—</div><div class="slbl">Done today</div></div>
+      <div class="sbox"><div class="sval" id="g-comp">—</div><div class="slbl">Completed</div></div>
+    </div>
+    <div class="sec">Active goals</div>
+    <div id="goals-list"></div>
+    <button class="btn bac" style="width:100%;margin-top:.5rem" onclick="toggleGF()">+ Add new goal</button>
+    <div id="gform" style="display:none;margin-top:1rem">
+      <div class="card">
+        <div class="g2">
+          <div class="fgrp"><label class="flbl">Goal name</label><input id="gf-name" placeholder="e.g. Pre-match visualisation"></div>
+          <div class="fgrp"><label class="flbl">Category</label><select id="gf-cat"><option value="mental">Mental</option><option value="physical">Physical</option><option value="focus">Focus</option><option value="mindset">Mindset</option></select></div>
+        </div>
+        <div class="g2">
+          <div class="fgrp"><label class="flbl">Target (days)</label><input id="gf-target" type="number" value="30"></div>
+          <div class="fgrp"><label class="flbl">Priority</label><select id="gf-pri"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        </div>
+        <div class="fgrp"><label class="flbl">Why this goal matters</label><textarea id="gf-why" rows="2" placeholder="Your reason..."></textarea></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn bac" onclick="addGoal()">Save goal</button>
+          <button class="btn" onclick="toggleGF()">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:1.5rem">AI goal advice</div>
+    <div class="card">
+      <textarea id="goal-q" rows="2" placeholder="Describe a challenge — e.g. I freeze under pressure..."></textarea>
+      <button class="btn bwh" style="margin-top:8px;width:100%" onclick="aiGoalAdvice()" id="goal-ai-btn">Get AI recommendations</button>
+      <div id="goal-ai-out"></div>
+    </div>
+  </div>
+
+  <div id="pg-streaks" class="pg">
+    <div class="g3" style="margin-bottom:1rem">
+      <div class="sbox"><div class="sval" id="s-current">—</div><div class="slbl">Current streak</div></div>
+      <div class="sbox"><div class="sval" id="s-best">—</div><div class="slbl">Best streak</div></div>
+      <div class="sbox"><div class="sval" id="s-month">—</div><div class="slbl">This month</div></div>
+    </div>
+    <div class="sec" id="streak-month-label">This month</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1rem" id="streak-dots"></div>
+    <div style="display:flex;gap:16px;font-size:11px;color:var(--tx3);margin-bottom:1.5rem">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#CE1B32;border-radius:2px;margin-right:4px"></span>Complete</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#fff;border-radius:2px;margin-right:4px"></span>Today</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#141414;border-radius:2px;margin-right:4px;border:1px solid var(--br)"></span>Missed</span>
+    </div>
+    <div class="sec">Milestones</div>
+    <div id="milestones-list"></div>
+  </div>
+
+  <div id="pg-checkin" class="pg">
+    <div class="ai-box" style="margin-bottom:1rem;margin-top:0">
+      <div class="ai-lbl"><div class="ai-dot"></div>AI-powered insight</div>
+      <div class="ai-txt" style="font-size:12px;color:var(--tx3)">Complete your check-in to receive a personalised insight — saved to your profile.</div>
+    </div>
+    <div class="sec" style="margin-top:0">Mental readiness — today</div>
+    <div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">Focus & concentration</div><div class="sc-row" id="q-focus"></div></div>
+    <div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">Motivation & drive</div><div class="sc-row" id="q-motiv"></div></div>
+    <div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">Recovery quality</div><div class="sc-row" id="q-recov"></div></div>
+    <div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">Confidence level</div><div class="sc-row" id="q-conf"></div></div>
+    <div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">Stress & anxiety</div><div class="sc-row" id="q-stress"></div></div>
+    <div class="card" style="margin-bottom:10px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">Sleep quality last night</div><div class="sc-row" id="q-sleep"></div></div>
+    <div class="fgrp"><label class="flbl">Notes (optional)</label><textarea rows="2" id="ci-notes" placeholder="e.g. nervous about the match this week..."></textarea></div>
+    <button class="btn bac" style="width:100%" onclick="submitCheckin()" id="ci-btn">Submit and get AI insight</button>
+    <div id="ci-out"></div>
+    <div class="sec">Previous check-ins</div>
+    <div id="prev-checkins"></div>
+  </div>
+
+  <div id="pg-journal" class="pg">
+    <div class="sec" style="margin-top:0">New entry</div>
+    <div class="card">
+      <div class="g2" style="margin-bottom:10px">
+        <div class="fgrp"><label class="flbl">Entry type</label><select id="j-type"><option>Post-session reflection</option><option>Pre-match thoughts</option><option>Breakthrough moment</option><option>Challenge + lesson</option><option>Gratitude</option><option>Free write</option></select></div>
+        <div class="fgrp"><label class="flbl">Mood</label><select id="j-mood"><option>Fired up</option><option>Focused</option><option>Calm</option><option>Anxious</option><option>Flat</option><option>Uncertain</option></select></div>
+      </div>
+      <div class="fgrp"><label class="flbl">What happened?</label><textarea rows="3" id="j-what" placeholder="Describe the session, event, or thought..."></textarea></div>
+      <div class="fgrp"><label class="flbl">What did you learn or feel?</label><textarea rows="2" id="j-learn" placeholder="What stands out?"></textarea></div>
+      <div class="fgrp"><label class="flbl">Intention for next session</label><textarea rows="2" id="j-intent" placeholder="One clear focus..."></textarea></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn bac" onclick="saveJournal()" id="j-btn">Save + get AI insight</button>
+        <button class="btn bwh" onclick="getJournalPrompt()" id="j-prompt-btn">Get a prompt</button>
+        <span class="saved-ok" id="j-saved">Saved!</span>
+      </div>
+      <div id="j-out"></div>
+    </div>
+    <div class="sec">Past entries</div>
+    <div id="journal-list"></div>
+  </div>
+
+  <div id="pg-skills" class="pg">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem" id="skill-filters"></div>
+    <div id="skills-list"></div>
+    <div class="sec">Ask the skills coach</div>
+    <div class="card">
+      <textarea id="skill-q" rows="2" placeholder="e.g. How do I control nerves in the final minute?"></textarea>
+      <button class="btn bwh" style="margin-top:8px;width:100%" onclick="askSkillCoach()" id="skill-btn">Ask skills coach</button>
+      <div id="skill-out"></div>
+    </div>
+  </div>
+
+  <div id="pg-routine" class="pg">
+    <div class="g2" style="margin-bottom:1rem">
+      <div class="fgrp"><label class="flbl">Routine type</label><select id="rtype" onchange="loadRoutine()"><option>Pre-match</option><option>Pre-training</option><option>Recovery</option><option>Morning activation</option></select></div>
+      <div class="sbox" style="display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:26px;font-weight:600" id="rpct">0%</span><span style="font-size:12px;color:var(--tx3)">done</span></div>
+    </div>
+    <div id="routine-steps"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn bou" style="flex:1" onclick="resetRoutine()">Reset</button>
+      <button class="btn bwh" style="flex:1" onclick="aiRoutineTip()" id="rtn-btn">Get AI tip</button>
+    </div>
+    <div id="rtn-out"></div>
+  </div>
+
+  <div id="pg-analytics" class="pg">
+    <div class="sec" style="margin-top:0">Check-in scores — recent</div>
+    <div class="bar-chart" id="an-chart" style="height:150px"></div>
+    <div class="sec">Mental profile</div>
+    <div class="card" style="padding:1.25rem">
+      <svg viewBox="0 0 280 260" width="100%" style="max-width:280px;display:block;margin:0 auto" role="img" aria-label="Mental profile radar chart">
+        <title>Mental profile radar</title>
+        <g transform="translate(140,130)">
+          <polygon points="0,-90 78,-45 78,45 0,90 -78,45 -78,-45" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="0" y1="-90" x2="0" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="-78" y1="-45" x2="78" y2="45" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="-78" y1="45" x2="78" y2="-45" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <polygon id="radar-poly" points="0,-72 58,-34 54,34 0,65 -56,30 -50,-38" fill="rgba(206,27,50,0.15)" stroke="#CE1B32" stroke-width="1.5"/>
+          <text x="0" y="-98" text-anchor="middle" font-size="11" fill="#6b6b6b">Focus</text>
+          <text x="86" y="-50" text-anchor="start" font-size="11" fill="#6b6b6b">Confidence</text>
+          <text x="86" y="52" text-anchor="start" font-size="11" fill="#6b6b6b">Resilience</text>
+          <text x="0" y="104" text-anchor="middle" font-size="11" fill="#6b6b6b">Motivation</text>
+          <text x="-86" y="50" text-anchor="end" font-size="11" fill="#6b6b6b">Composure</text>
+          <text x="-86" y="-46" text-anchor="end" font-size="11" fill="#6b6b6b">Visualisation</text>
+        </g>
+      </svg>
+    </div>
+    <div class="sec">Averages</div>
+    <div class="g2" id="an-avgs"></div>
+    <button class="btn bwh" style="width:100%;margin-top:.5rem" onclick="aiAnalysis()" id="an-btn">Get AI analysis</button>
+    <div id="an-out"></div>
+  </div>
+
+  <div id="pg-coach" class="pg">
+    <div class="ai-box" style="margin-bottom:1rem;margin-top:0">
+      <div class="ai-lbl"><div class="ai-dot"></div>Live AI mental performance coach</div>
+      <div class="ai-txt" style="font-size:12px">Powered by Claude. Your conversation is saved to your account.</div>
+    </div>
+    <div class="sec" style="margin-top:0">Quick prompts</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem" id="qprompts"></div>
+    <div id="coach-chat" style="margin-bottom:1rem"></div>
+    <div class="fgrp"><textarea id="coach-q" rows="3" placeholder="Ask anything about mental performance..."></textarea></div>
+    <button class="btn bac" style="width:100%" onclick="askCoach()" id="coach-btn">Ask coach</button>
+  </div>
+
+  <div id="pg-settings" class="pg">
+    <div class="sec" style="margin-top:0">Athlete profile</div>
+    <div class="card">
+      <div class="g2">
+        <div class="fgrp"><label class="flbl">Name</label><input id="set-name" placeholder="Your name"></div>
+        <div class="fgrp"><label class="flbl">Sport</label><input id="set-sport" placeholder="e.g. Football"></div>
+      </div>
+      <div class="fgrp"><label class="flbl">Level</label>
+        <select id="set-level"><option>Amateur</option><option>Semi-professional</option><option>Professional</option><option>Elite / international</option></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn bac" onclick="saveProfile()" id="prof-btn">Save profile</button>
+        <span class="saved-ok" id="prof-saved">Saved!</span>
+      </div>
+    </div>
+    <div class="sec">Account</div>
+    <div class="csm" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:13px;font-weight:600" id="set-email-display"></div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:2px">Member since <span id="set-since"></span></div>
+      </div>
+      <button class="btn bou" onclick="doLogout()">Sign out</button>
+    </div>
+    <div class="sec">About</div>
+    <div class="csm">
+      <div style="font-size:13px;color:var(--tx2);line-height:1.7">Mind Matter Performance — sport psychology and mental performance coaching for elite athletes.<br><br>Visit <strong style="color:#CE1B32">mindmatterperformance.com</strong></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Logo injected at runtime from server (avoids huge inline base64 in source)
+// Falls back to a text logo if image not found
+const LOGO_URL = '/logo.png';
+['logo-login','logo-signup','logo-app'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.src = LOGO_URL;
+});
+
+const API = '';
+let TOKEN = localStorage.getItem('mmp_token') || '';
+let USER = JSON.parse(localStorage.getItem('mmp_user') || 'null');
+let coachHistory = [];
+let goalsCache = [];
+let rtDone = {};
+let currentSkillFilter = 'all';
+
+function getSys() {
+  const u = USER;
+  return `You are an expert sport psychologist and mental performance coach working for Mind Matter Performance. You help athletes build mental toughness, focus, resilience, confidence and consistency. Give practical, science-backed, concise advice. No markdown headers or bullet points. Short paragraphs only. Speak directly to the athlete.${u ? ' Athlete: '+u.name+', sport: '+(u.sport||'unspecified')+', level: '+(u.level||'unspecified')+'.' : ''}`;
+}
+
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type': 'application/json'} };
+  if (TOKEN) opts.headers['Authorization'] = 'Bearer ' + TOKEN;
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function callAI(prompt, outEl, btnEl) {
+  if (btnEl) btnEl.disabled = true;
+  outEl.innerHTML = '<div class="ai-box"><div class="ai-lbl"><div class="ai-dot pulse"></div>AI coach is thinking...</div><div class="ai-txt" style="color:var(--tx3)">Generating your personalised insight...</div></div>';
+  try {
+    const res = await api('POST', '/api/ai/chat', { system: getSys(), messages: [{role:'user',content:prompt}], max_tokens:1000 });
+    const txt = res.content?.map(b => b.text||'').join('') || 'No response.';
+    outEl.innerHTML = '<div class="ai-box"><div class="ai-lbl"><div class="ai-dot"></div>AI coach insight</div><div class="ai-txt">'+txt+'</div></div>';
+    return txt;
+  } catch(e) {
+    outEl.innerHTML = '<div class="ai-box"><div class="ai-txt" style="color:#ff6b7a">'+e.message+'</div></div>';
+  } finally { if(btnEl) btnEl.disabled = false; }
+}
+
+// AUTH
+function showLogin() { document.getElementById('login-box').style.display=''; document.getElementById('signup-box').style.display='none'; }
+function showSignup() { document.getElementById('login-box').style.display='none'; document.getElementById('signup-box').style.display=''; }
+function setAuthErr(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),5000); }
+
+async function doLogin() {
+  const btn=document.getElementById('login-btn'); btn.disabled=true;
+  try {
+    const data = await api('POST', '/api/auth/login', { email: document.getElementById('login-email').value, password: document.getElementById('login-pass').value });
+    TOKEN=data.token; USER=data.user;
+    localStorage.setItem('mmp_token', TOKEN); localStorage.setItem('mmp_user', JSON.stringify(USER));
+    showApp();
+  } catch(e) { setAuthErr('login-err', e.message); }
+  btn.disabled=false;
+}
+
+async function doSignup() {
+  const btn=document.getElementById('signup-btn'); btn.disabled=true;
+  try {
+    const data = await api('POST', '/api/auth/signup', { name: document.getElementById('su-name').value, email: document.getElementById('su-email').value, password: document.getElementById('su-pass').value, sport: document.getElementById('su-sport').value, level: document.getElementById('su-level').value });
+    TOKEN=data.token; USER=data.user;
+    localStorage.setItem('mmp_token', TOKEN); localStorage.setItem('mmp_user', JSON.stringify(USER));
+    showApp();
+  } catch(e) { setAuthErr('signup-err', e.message); }
+  btn.disabled=false;
+}
+
+function doLogout() {
+  TOKEN=''; USER=null; coachHistory=[];
+  localStorage.removeItem('mmp_token'); localStorage.removeItem('mmp_user');
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('auth-wrap').style.display='';
+  showLogin();
+}
+
+async function showApp() {
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('hdr-name').textContent = 'Welcome back, ' + USER.name;
+  document.getElementById('hdr-date').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('set-name').value = USER.name||'';
+  document.getElementById('set-sport').value = USER.sport||'';
+  document.getElementById('set-level').value = USER.level||'Amateur';
+  document.getElementById('set-email-display').textContent = USER.email||'';
+  const since = document.getElementById('set-since');
+  if (since && USER.created_at) since.textContent = new Date(USER.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  buildScales();
+  renderSkillFilters(); renderSkills();
+  renderQuickPrompts();
+  loadRoutine();
+  await Promise.all([loadGoals(), loadStreaks(), loadAnalytics(), loadChatHistory(), loadJournal(), loadPrevCheckins()]);
+  loadDashQuote();
+}
+
+function nav(id) {
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pg-'+id)?.classList.add('active');
+  const ids=['dash','goals','streaks','checkin','journal','skills','routine','analytics','coach','settings'];
+  const idx=ids.indexOf(id); if(idx>-1) document.querySelectorAll('.nb')[idx]?.classList.add('active');
+}
+
+// GOALS
+async function loadGoals() {
+  try {
+    const data = await api('GET', '/api/goals');
+    goalsCache = data.goals||[];
+    renderGoals();
+  } catch(e) { console.error(e); }
+}
+
+function renderGoals() {
+  const active = goalsCache.filter(g=>!g.completed);
+  const completed = goalsCache.filter(g=>g.completed);
+  const doneToday = active.filter(g=>g.done_today).length;
+  ['g-active','stat-goals'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=active.length; });
+  const gd=document.getElementById('g-done'); if(gd) gd.textContent=doneToday;
+  const gc=document.getElementById('g-comp'); if(gc) gc.textContent=completed.length;
+  const fillCol={mental:'pred-f',physical:'pwh-f',focus:'pred-f',mindset:'pgr-f'};
+  const list=document.getElementById('goals-list');
+  if(list) list.innerHTML=active.map(g=>'<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="font-size:14px;font-weight:600">'+g.name+'</div><div style="display:flex;gap:6px"><span class="pill pred">'+g.category+'</span><span class="pill pwh" style="font-size:10px">'+g.priority+'</span></div></div><div class="pbg"><div class="pf '+(fillCol[g.category]||'pred-f')+'" style="width:'+g.progress+'%"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-bottom:10px"><span>'+g.progress+'% complete</span><span>Target: '+g.target_days+' days</span></div><div style="display:flex;gap:8px"><button class="btn '+(g.done_today?'bac':'')+'" onclick="toggleDone('+g.id+','+g.done_today+')">'+(g.done_today?'✓ Done today':'Mark done')+'</button><button class="btn" onclick="deleteGoal('+g.id+')" style="color:#ff6b7a;border-color:rgba(206,27,50,.3)">Remove</button></div></div>').join('');
+  const dash=document.getElementById('dash-goals');
+  if(dash) dash.innerHTML=active.slice(0,2).map(g=>'<div class="csm" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:13px;font-weight:600">'+g.name+'</span><span class="pill pred">'+g.category+'</span></div><div class="pbg"><div class="pf '+(fillCol[g.category]||'pred-f')+'" style="width:'+g.progress+'%"></div></div><div style="font-size:11px;color:var(--tx3)">'+g.progress+'%</div></div>').join('');
+}
+
+function toggleGF() { const f=document.getElementById('gform'); f.style.display=f.style.display==='none'?'block':'none'; }
+async function addGoal() {
+  const name=document.getElementById('gf-name').value.trim(); if(!name) return alert('Please enter a goal name.');
+  try { await api('POST','/api/goals',{name,category:document.getElementById('gf-cat').value,target_days:parseInt(document.getElementById('gf-target').value)||30,priority:document.getElementById('gf-pri').value,why:document.getElementById('gf-why').value}); document.getElementById('gf-name').value=''; toggleGF(); await loadGoals(); } catch(e) { alert(e.message); }
+}
+async function toggleDone(id,was) { try { await api('PATCH','/api/goals/'+id,{done_today:was?0:1}); await loadGoals(); } catch(e) { console.error(e); } }
+async function deleteGoal(id) { if(!confirm('Remove this goal?')) return; try { await api('DELETE','/api/goals/'+id); await loadGoals(); } catch(e) { alert(e.message); } }
+async function aiGoalAdvice() { const q=document.getElementById('goal-q').value.trim(); if(!q) return alert('Describe a challenge first.'); await callAI('An athlete says: "'+q+'". Give 3 specific, science-backed mental performance goals to address this, with the psychological principle behind each.', document.getElementById('goal-ai-out'), document.getElementById('goal-ai-btn')); }
+
+// STREAKS
+async function loadStreaks() {
+  try { const data=await api('GET','/api/data/streaks'); renderStreaks(data); } catch(e) { console.error(e); }
+}
+function renderStreaks(data) {
+  const current=data.current||0, best=data.best||0, dates=new Set(data.dates||[]);
+  const now=new Date(), today=now.toISOString().slice(0,10), month=now.toISOString().slice(0,7);
+  const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  document.getElementById('s-current').textContent=current;
+  document.getElementById('s-best').textContent=best;
+  document.getElementById('s-month').textContent=dates.size;
+  document.getElementById('hdr-streak').textContent='🔥 '+current+'-day streak';
+  document.getElementById('stat-streak').textContent=current;
+  document.getElementById('streak-month-label').textContent=now.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  let html='';
+  for(let d=1;d<=daysInMonth;d++) {
+    const ds=month+'-'+String(d).padStart(2,'0');
+    const cls=ds===today?'d-today':dates.has(ds)?'d-done':ds<today?'d-miss':'d-future';
+    html+='<div class="dot '+cls+'">'+d+'</div>';
+  }
+  document.getElementById('streak-dots').innerHTML=html;
+  const ms=[[7,'🏅','Locked in'],[14,'🔥','On fire'],[21,'🚀','Elite'],[30,'💎','Unstoppable'],[60,'⚡','Legend'],[100,'👑','Immortal']];
+  document.getElementById('milestones-list').innerHTML=ms.map(([days,icon,label])=>'<div class="csm" style="display:flex;align-items:center;gap:12px;'+(current<days?'opacity:.4':'')+' "><div style="font-size:20px;flex-shrink:0">'+icon+'</div><div><div style="font-size:13px;font-weight:600">'+days+'-day — '+label+'</div><div style="font-size:11px;color:var(--tx3)">'+(current>=days?'Achieved':Math.max(0,days-current)+' days to go')+'</div></div></div>').join('');
+}
+
+// CHECK-IN
+function buildScales() { ['q-focus','q-motiv','q-recov','q-conf','q-stress','q-sleep'].forEach(id=>{ const el=document.getElementById(id); if(!el) return; el.innerHTML=[1,2,3,4,5].map(i=>'<button class="scb" onclick="selScale(\''+id+'\',this)">'+i+'</button>').join(''); }); }
+function selScale(id,btn) { document.querySelectorAll('#'+id+' .scb').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel'); }
+
+async function submitCheckin() {
+  const qs=['q-focus','q-motiv','q-recov','q-conf','q-stress','q-sleep'];
+  const lbls=['Focus','Motivation','Recovery','Confidence','Stress','Sleep'];
+  const scores=qs.map(id=>{ const s=document.querySelector('#'+id+' .scb.sel'); return s?parseInt(s.textContent):null; });
+  if(scores.includes(null)) return alert('Please answer all questions.');
+  const notes=document.getElementById('ci-notes').value;
+  const summary=lbls.map((l,i)=>l+': '+scores[i]+'/5').join(', ');
+  const btn=document.getElementById('ci-btn'); btn.disabled=true;
+  const outEl=document.getElementById('ci-out');
+  outEl.innerHTML='<div class="ai-box"><div class="ai-lbl"><div class="ai-dot pulse"></div>Saving and analysing...</div></div>';
+  try {
+    const aiRes=await api('POST','/api/ai/chat',{system:getSys(),messages:[{role:'user',content:'Athlete daily mental check-in: '+summary+'.'+(notes?' Note: '+notes:'')+' Analyse these scores as their sport psychologist. Identify strongest/weakest dimensions and give 2 specific things to focus on today. Be direct and motivating.'}],max_tokens:800});
+    const insight=aiRes.content?.map(b=>b.text||'').join('')||'';
+    await api('POST','/api/data/checkins',{focus:scores[0],motivation:scores[1],recovery:scores[2],confidence:scores[3],stress:scores[4],sleep:scores[5],notes,ai_insight:insight});
+    await api('POST','/api/data/streaks',{});
+    await loadStreaks();
+    outEl.innerHTML='<div class="ai-box"><div class="ai-lbl"><div class="ai-dot"></div>AI insight — saved to your profile</div><div class="ai-txt">'+insight+'</div></div>';
+    await loadPrevCheckins(); await loadAnalytics();
+  } catch(e) { outEl.innerHTML='<div class="ai-box"><div class="ai-txt" style="color:#ff6b7a">'+e.message+'</div></div>'; }
+  btn.disabled=false;
+}
+
+async function loadPrevCheckins() {
+  try {
+    const data=await api('GET','/api/data/checkins');
+    const el=document.getElementById('prev-checkins'); if(!el) return;
+    el.innerHTML=(data.checkins||[]).slice(0,5).map(c=>'<div class="csm"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600">'+c.date+'</span><span style="font-size:11px;color:var(--tx3)">F:'+c.focus+' M:'+c.motivation+' R:'+c.recovery+' C:'+c.confidence+'</span></div>'+(c.ai_insight?'<div style="font-size:12px;color:var(--tx2);line-height:1.6;margin-top:4px">'+c.ai_insight.slice(0,130)+'...</div>':'')+'</div>').join('');
+  } catch(e) { console.error(e); }
+}
+
+// JOURNAL
+async function loadJournal() {
+  try {
+    const data=await api('GET','/api/data/journal');
+    const entries=data.entries||[];
+    const el=document.getElementById('journal-list'); if(!el) return;
+    const sj=document.getElementById('stat-journal'); if(sj) sj.textContent=entries.length;
+    el.innerHTML=entries.slice(0,10).map(e=>'<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:var(--tx3)">'+e.created_at.slice(0,10)+' — '+e.entry_type+' — '+e.mood+'</span><span style="font-size:11px;color:#ff6b7a;cursor:pointer" onclick="deleteJournal('+e.id+')">Remove</span></div><div style="font-size:13px;color:var(--tx2);line-height:1.6">'+e.what_happened.slice(0,120)+'...</div></div>').join('');
+  } catch(e) { console.error(e); }
+}
+
+async function saveJournal() {
+  const what=document.getElementById('j-what').value.trim(); if(!what) return alert('Please write what happened.');
+  const btn=document.getElementById('j-btn'); btn.disabled=true;
+  const outEl=document.getElementById('j-out');
+  outEl.innerHTML='<div class="ai-box"><div class="ai-lbl"><div class="ai-dot pulse"></div>Saving and getting insight...</div></div>';
+  try {
+    const prompt='An athlete wrote a '+document.getElementById('j-type').value+' entry. Mood: '+document.getElementById('j-mood').value+'. What happened: "'+what+'". Learned: "'+document.getElementById('j-learn').value+'". Intention: "'+document.getElementById('j-intent').value+'". Give 2 psychological insights and 1 specific mental exercise to practise.';
+    const aiRes=await api('POST','/api/ai/chat',{system:getSys(),messages:[{role:'user',content:prompt}],max_tokens:800});
+    const insight=aiRes.content?.map(b=>b.text||'').join('')||'';
+    await api('POST','/api/data/journal',{entry_type:document.getElementById('j-type').value,mood:document.getElementById('j-mood').value,what_happened:what,what_learned:document.getElementById('j-learn').value,intention:document.getElementById('j-intent').value,ai_insight:insight});
+    outEl.innerHTML='<div class="ai-box"><div class="ai-lbl"><div class="ai-dot"></div>AI insight — saved to your journal</div><div class="ai-txt">'+insight+'</div></div>';
+    const ok=document.getElementById('j-saved'); ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'),2000);
+    document.getElementById('j-what').value=''; document.getElementById('j-learn').value=''; document.getElementById('j-intent').value='';
+    await loadJournal();
+  } catch(e) { outEl.innerHTML='<div class="ai-box"><div class="ai-txt" style="color:#ff6b7a">'+e.message+'</div></div>'; }
+  btn.disabled=false;
+}
+
+async function deleteJournal(id) { if(!confirm('Delete this entry?')) return; try { await api('DELETE','/api/data/journal/'+id); await loadJournal(); } catch(e) { alert(e.message); } }
+
+async function getJournalPrompt() {
+  const btn=document.getElementById('j-prompt-btn'); btn.disabled=true; btn.textContent='Loading...';
+  try { const res=await api('POST','/api/ai/chat',{system:getSys(),messages:[{role:'user',content:'Give one powerful open-ended sport psychology journal prompt for an athlete post-training. Just the prompt, nothing else.'}],max_tokens:100}); const txt=res.content?.map(b=>b.text||'').join('')||''; if(txt) document.getElementById('j-what').placeholder=txt; } catch(e) {}
+  btn.disabled=false; btn.textContent='Get a prompt';
+}
+
+// SKILLS
+const skills=[{cat:'visualisation',title:'Performance visualisation',desc:'Use mental imagery to rehearse perfect execution. Activates the same neural pathways as physical practice.',time:'10 min',level:'Foundational'},{cat:'breathing',title:'Box breathing (4-4-4-4)',desc:'Regulates the nervous system, lowers heart rate, sharpens focus.',time:'5 min',level:'Foundational'},{cat:'breathing',title:'Physiological sigh',desc:'Two quick inhales then a long exhale — fastest way to downregulate acute stress.',time:'30 sec',level:'Foundational'},{cat:'self-talk',title:'Instructional self-talk',desc:'Replace evaluative with instructional cues. Keeps you in process, not judgment.',time:'Ongoing',level:'Intermediate'},{cat:'self-talk',title:'If-then planning',desc:'Pre-commit responses to errors. Removes decisions under pressure.',time:'15 min',level:'Intermediate'},{cat:'focus',title:'Attentional narrowing',desc:'Shrink focus to a single controllable cue. Prevents overthinking.',time:'Ongoing',level:'Advanced'},{cat:'pressure',title:'Pressure inoculation',desc:'Train deliberately under elevated stress so competition feels familiar.',time:'Session',level:'Advanced'},{cat:'pressure',title:'Choking prevention',desc:'Use external focus cues to prevent self-monitoring under pressure.',time:'Ongoing',level:'Advanced'}];
+function renderSkillFilters() { document.getElementById('skill-filters').innerHTML=['all','visualisation','breathing','self-talk','focus','pressure'].map(c=>'<button class="btn '+(c==='all'?'bac':'bwh')+'" onclick="filterSkills(\''+c+'\',this)">'+c+'</button>').join(''); }
+function filterSkills(cat,btn) { currentSkillFilter=cat; document.querySelectorAll('#skill-filters .btn').forEach(b=>{ b.classList.remove('bac'); b.classList.add('bwh'); }); btn.classList.remove('bwh'); btn.classList.add('bac'); renderSkills(); }
+function renderSkills() { const list=currentSkillFilter==='all'?skills:skills.filter(s=>s.cat===currentSkillFilter); document.getElementById('skills-list').innerHTML=list.map(s=>'<div class="skill-c" onclick="learnSkill(\''+s.title+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px"><div style="font-size:14px;font-weight:600">'+s.title+'</div><div style="display:flex;gap:5px"><span class="pill pred">'+s.cat+'</span><span class="pill pwh">'+s.level+'</span></div></div><div style="font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:6px">'+s.desc+'</div><div style="font-size:11px;color:var(--tx3)">Duration: '+s.time+' · Tap for full AI protocol</div></div>').join(''); }
+async function learnSkill(title) { await callAI('Teach me a step-by-step protocol for "'+title+'". Include: 1) what it is, 2) exact steps, 3) when to use it in sport, 4) one common mistake.',document.getElementById('skill-out'),document.getElementById('skill-btn')); }
+async function askSkillCoach() { const q=document.getElementById('skill-q').value.trim(); if(!q) return; await callAI('A competitive athlete asks: "'+q+'". Give a practical answer grounded in sport psychology with one technique to try today.',document.getElementById('skill-out'),document.getElementById('skill-btn')); }
+
+// ROUTINE
+const routines={'Pre-match':[{t:'Arrive — orient yourself',tm:'T-90'},{t:'Physical warm-up',tm:'T-60'},{t:'5-min box breathing',tm:'T-40'},{t:'Review process goals',tm:'T-30'},{t:'10-min visualisation',tm:'T-25'},{t:'Self-talk affirmation',tm:'T-15'},{t:'Final physical prep',tm:'T-10'},{t:'Lock in focus cue',tm:'T-5'}],'Pre-training':[{t:'Set 3 session intentions',tm:'Before'},{t:'2-min physiological sigh',tm:'Before'},{t:'Review last session intention',tm:'Before'},{t:'Physical warm-up',tm:'Start'}],'Recovery':[{t:'Write 3 wins from today',tm:'Post'},{t:'Identify 1 learning point',tm:'Post'},{t:'10-min mindfulness',tm:'Post'},{t:'Nutrition & hydration check',tm:'Post'},{t:"Set tomorrow's intention",tm:'Evening'}],'Morning activation':[{t:'Water before phone',tm:'Wake'},{t:'2-min breathing',tm:'Wake'},{t:'Read your goals',tm:'Morning'},{t:'Write 1 commitment',tm:'Morning'},{t:'Visualise the day',tm:'Morning'}]};
+function loadRoutine() { const type=document.getElementById('rtype')?.value||'Pre-match'; if(!rtDone[type]) rtDone[type]={}; renderRoutine(type); }
+function renderRoutine(type) { type=type||document.getElementById('rtype')?.value||'Pre-match'; const steps=routines[type]||[]; const el=document.getElementById('routine-steps'); if(!el) return; el.innerHTML=steps.map((s,i)=>'<div class="rtep '+(rtDone[type]&&rtDone[type][i]?'stepd':'')+'" onclick="toggleStep('+i+')"><div class="stepn">'+(rtDone[type]&&rtDone[type][i]?'✓':i+1)+'</div><div class="steptx">'+s.t+'</div><div class="steptm">'+s.tm+'</div></div>').join(''); const done=Object.values(rtDone[type]||{}).filter(Boolean).length; const pct=steps.length?Math.round(done/steps.length*100):0; const rp=document.getElementById('rpct'); if(rp) rp.textContent=pct+'%'; }
+function toggleStep(i) { const type=document.getElementById('rtype')?.value||'Pre-match'; if(!rtDone[type]) rtDone[type]={}; rtDone[type][i]=!rtDone[type][i]; renderRoutine(type); }
+function resetRoutine() { const type=document.getElementById('rtype')?.value||'Pre-match'; rtDone[type]={}; renderRoutine(type); }
+async function aiRoutineTip() { const type=document.getElementById('rtype')?.value||'Pre-match'; await callAI('Give 2 evidence-based tips for a "'+type+'" mental performance routine. What are the most important psychological principles?',document.getElementById('rtn-out'),document.getElementById('rtn-btn')); }
+
+// ANALYTICS
+async function loadAnalytics() {
+  try {
+    const data=await api('GET','/api/data/analytics');
+    const checkins=data.checkins||[];
+    if(checkins.length>0) {
+      const avg=key=>checkins.length?Math.round(checkins.reduce((a,c)=>a+(c[key]||0),0)/checkins.length*10)/10:0;
+      const avgs=[avg('focus'),avg('motivation'),avg('recovery'),avg('confidence'),avg('stress'),avg('sleep')];
+      const ss=document.getElementById('stat-score'); if(ss) ss.textContent=Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length*20);
+      const an=document.getElementById('an-chart');
+      if(an) { const scores=checkins.slice(0,8).reverse().map(c=>Math.round((c.focus+c.motivation+c.recovery+c.confidence)/4*20)); const max=Math.max(...scores,1); an.innerHTML=scores.map((v,i)=>'<div class="bc"><div class="bval">'+v+'</div><div class="bar" style="height:'+Math.round(v/max*130)+'px;background:'+(i===scores.length-1?'#CE1B32':'#1e1e1e')+'"></div><div class="blbl">'+(checkins.slice(0,8).reverse()[i]?.date?.slice(5)||'')+'</div></div>').join(''); }
+      const avgsEl=document.getElementById('an-avgs');
+      if(avgsEl) { const keys=['focus','motivation','recovery','confidence','stress','sleep']; const lbs=['Focus','Motivation','Recovery','Confidence','Stress','Sleep']; avgsEl.innerHTML=keys.map((k,i)=>'<div class="csm"><div style="font-size:12px;color:var(--tx3)">'+lbs[i]+'</div><div style="font-size:22px;font-weight:600;margin:4px 0">'+avg(k)+'<span style="font-size:13px;color:var(--tx3)">/5</span></div></div>').join(''); }
+    }
+  } catch(e) { console.error(e); }
+}
+async function aiAnalysis() { await callAI('Based on my mental performance data, give me: 1) what\'s going well, 2) 2 areas to improve, 3) one specific protocol to address my biggest gap. Be concise and direct.',document.getElementById('an-out'),document.getElementById('an-btn')); }
+
+// AI COACH
+async function loadChatHistory() {
+  try {
+    const data=await api('GET','/api/data/chat');
+    coachHistory=(data.messages||[]).map(m=>({role:m.role,content:m.content}));
+    const chat=document.getElementById('coach-chat'); if(!chat) return;
+    chat.innerHTML=coachHistory.slice(-10).map(m=>'<div class="chat-msg"><div class="chat-meta">'+(m.role==='user'?'You':'AI Coach')+'</div><div class="'+(m.role==='user'?'chat-user':'chat-ai')+'">'+m.content+'</div></div>').join('');
+  } catch(e) { console.error(e); }
+}
+function renderQuickPrompts() { const ps=['How do I handle pre-match nerves?','Recover mentally after a bad game','Build a stronger inner voice','Stay focused under pressure','How to stop overthinking mid-game?','Mental toughness techniques','Build confidence before competition']; document.getElementById('qprompts').innerHTML=ps.map(p=>'<button class="btn bwh" style="font-size:12px" onclick="setCoachQ(\''+p+'\')">'+p+'</button>').join(''); }
+function setCoachQ(q) { document.getElementById('coach-q').value=q; }
+async function askCoach() {
+  const q=document.getElementById('coach-q').value.trim(); if(!q) return;
+  const btn=document.getElementById('coach-btn'); btn.disabled=true;
+  const chat=document.getElementById('coach-chat');
+  coachHistory.push({role:'user',content:q});
+  const uDiv=document.createElement('div'); uDiv.className='chat-msg'; uDiv.innerHTML='<div class="chat-meta">You</div><div class="chat-user">'+q+'</div>'; chat.appendChild(uDiv);
+  const aDiv=document.createElement('div'); aDiv.className='chat-msg'; aDiv.innerHTML='<div class="chat-meta">AI Coach</div><div class="chat-ai" id="coach-stream">Thinking<span class="loading"></span></div>'; chat.appendChild(aDiv);
+  document.getElementById('coach-q').value='';
+  try {
+    const res=await api('POST','/api/ai/chat',{system:getSys(),messages:coachHistory,max_tokens:1000});
+    const txt=res.content?.map(b=>b.text||'').join('')||'No response.';
+    document.getElementById('coach-stream').textContent=txt;
+    coachHistory.push({role:'assistant',content:txt});
+    await api('POST','/api/data/chat',{role:'user',content:q});
+    await api('POST','/api/data/chat',{role:'assistant',content:txt});
+  } catch(e) { document.getElementById('coach-stream').textContent=e.message; }
+  btn.disabled=false;
+}
+
+// SETTINGS
+async function saveProfile() {
+  const btn=document.getElementById('prof-btn'); btn.disabled=true;
+  try {
+    const name=document.getElementById('set-name').value, sport=document.getElementById('set-sport').value, level=document.getElementById('set-level').value;
+    await api('PATCH','/api/auth/profile',{name,sport,level});
+    USER={...USER,name,sport,level}; localStorage.setItem('mmp_user',JSON.stringify(USER));
+    document.getElementById('hdr-name').textContent='Welcome back, '+name;
+    const ok=document.getElementById('prof-saved'); ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'),2000);
+  } catch(e) { alert(e.message); }
+  btn.disabled=false;
+}
+
+async function loadDashQuote() {
+  try { const res=await api('POST','/api/ai/chat',{system:getSys(),messages:[{role:'user',content:'Give one powerful original motivational statement for a competitive athlete to start their day. 1-2 sentences. No quotes or attribution.'}],max_tokens:80}); const txt=res.content?.map(b=>b.text||'').join('')||''; if(txt) document.getElementById('dash-quote').textContent=txt; } catch(e) {}
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Enter') { if(document.getElementById('login-box').style.display!=='none') doLogin(); else if(document.getElementById('signup-box').style.display!=='none') doSignup(); } });
+
+if(TOKEN && USER) { showApp(); }
+</script>
+</body>
+</html>
